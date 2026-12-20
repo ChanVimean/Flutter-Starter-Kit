@@ -4,14 +4,14 @@ Home is the starter kit’s API example. It fetches products from [Fake Store AP
 
 ## Run the example
 
-Follow [first-run setup](customization.md#first-run) to create `.env`. Keep all seven required keys. Edit these two values to enable live products.
+Follow [first-run setup](customization.md#first-run) to create `.env`. Complete setup with a valid `APP_ID` first. The catalog is off by default. Change only these two lines in your existing `.env` to enable live products.
 
 ```dotenv
 ENABLE_API=true
 API_BASE_URL=https://fakestoreapi.com
 ```
 
-Stop any running instance, then use **Run** in VS Code or run this command from the project root.
+Stop any running instance, then press **F5** with **Flutter - Debug** in VS Code or run this command from the project root.
 
 ```bash
 flutter run --dart-define-from-file=.env

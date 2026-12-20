@@ -1,6 +1,20 @@
 # Changelog
 
-## 1.0.0 — Unreleased
+## 1.0.1 — Unreleased
+
+### Added
+
+- [Dart setup command](bin/setup.dart) for Android and iOS launcher names, application IDs and optional Dart package renaming.
+- Preview, configuration checks and a local snapshot to undo the most recent setup changes.
+- A VS Code pre-launch task for Debug, Profile and Release.
+
+### Changed
+
+- First launch creates a missing `.env` and pauses for configuration. Existing files are preserved. **Upgrading from 1.0.0?** Add `APP_ID` to your local file before launching. Use your existing full ID to retain the same installation when both platforms share an ID.
+- New clones default to onboarding and product requests disabled.
+- Updated the [quick start](README.md#quick-start), [customization guide](docs/customization.md) and [networking guide](docs/networking.md).
+
+## 1.0.0
 
 Initial release of Flutter Starter Kit. Home demonstrates the full path from a Dio request to a Flutter screen. The other demo screens can be replaced independently.
 

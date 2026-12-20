@@ -56,3 +56,7 @@ app.*.map.json
 .vscode/*
 !.vscode/settings.json
 !.vscode/launch.json
+!.vscode/tasks.json
+
+# Setup backups
+.starter-setup/

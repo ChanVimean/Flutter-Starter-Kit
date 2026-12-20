@@ -1,8 +1,4 @@
 {
-  "dart.flutterRunAdditionalArgs": [
-    "--dart-define-from-file=.env"
-  ],
-
   "[dart]": {
     "editor.defaultFormatter": "Dart-Code.dart-code",
     "editor.formatOnSave": true,
@@ -11,8 +7,11 @@
       "source.fixAll": "explicit",
       "source.organizeImports": "explicit"
     },
-    "editor.rulers": [80]
+    "editor.rulers": [
+      80
+    ]
   },
   "cmake.ignoreCMakeListsMissing": true,
-  "java.compile.nullAnalysis.mode": "disabled"
+  "java.compile.nullAnalysis.mode": "disabled",
+  "debug.onTaskErrors": "abort"
 }

@@ -14,26 +14,37 @@ The catalog screenshots show API mode. The starter opens with product requests d
 
 ## Quick start
 
-Use **Use this template** on GitHub and clone your new repository. You’ll need Flutter with Dart `^3.14.3` and a connected device or running simulator.
+On GitHub, choose **Use this template** and clone your new repository. Install Flutter with Dart `^3.14.3` and select a device or simulator.
 
-From the project root on macOS or Linux, run these commands once.
+### VS Code
 
-```bash
-flutter pub get
-cp -n .env.example .env
+1. Open the project root. In **Run and Debug**, select **Flutter - Debug** and press **F5**. If `.env` is missing, setup creates it from [.env.example](.env.example) and deliberately stops the first launch.
+2. Open `.env` and edit the existing lines below. Choose your own name and a unique ID. Keep the other settings in the file.
+3. Save and press **F5** again. The pre-launch task applies the Android and iOS settings and fetches dependencies when needed.
+
+```dotenv
+APP_NAME=Eternal
+APP_ID=eternal
 ```
 
-In VS Code, open the project root, select your device and press **Run**. To launch from a terminal, use the following command.
+On a fresh clone, `eternal` becomes `com.example.eternal`. Use a full ID such as `com.yourcompany.eternal` to set your own prefix. Give separate apps different IDs so they can coexist. Keep the same ID when updating an installed app.
+
+### Terminal
+
+From the repository root, run `dart bin/setup.dart` once to create a missing `.env`. Edit the two values above, then run these commands.
 
 ```bash
+dart bin/setup.dart
 flutter run --dart-define-from-file=.env
 ```
 
-On first launch, tap **Get Started** to open Home. To replay onboarding, choose **Settings → Reset onboarding** and relaunch the app.
+**Already have a local environment file?** Setup preserves it. Add `APP_ID` if it is missing. See [Customization](docs/customization.md#first-run) for optional Dart package renaming, preview and rollback.
+
+Onboarding and product requests are off by default. To show the welcome screen on first launch, set `ENABLE_ONBOARDING=true`. To see it again, choose **Settings → Reset onboarding** and relaunch.
 
 ### Try the product catalog
 
-Set these two values in your local `.env` and leave the other five keys in place.
+Set these two values in your local `.env` and keep the other settings.
 
 ```dotenv
 ENABLE_API=true
@@ -44,7 +55,7 @@ Stop the app and run it again to apply the changes. Home fetches products from [
 
 Set `ENABLE_API=false` to work without product requests. Home shows a disabled state with no sample products.
 
-> **Startup configuration error?** Keep all seven keys from [.env.example](.env.example), even with the API disabled. Put comments on separate lines. If every key is missing, check that your launch command includes `--dart-define-from-file=.env`.
+> **Startup configuration error?** Keep all required settings from [.env.example](.env.example), even with the API disabled. Put comments on separate lines. If every key is missing, check that your launch command includes `--dart-define-from-file=.env`.
 
 ## Make it yours
 

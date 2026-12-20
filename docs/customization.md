@@ -4,23 +4,42 @@ Start with the app name, launcher icon and brand color. Then choose which demo s
 
 ## First run
 
-From the project root, copy the example once. The command below preserves an existing `.env`.
+Follow [Quick start](../README.md#quick-start). With **Flutter - Debug**, the first F5 creates a missing `.env` and stops. Set `APP_NAME` and `APP_ID`, save and press F5 again. Edit local `.env` only. The tracked `.env.example` supplies defaults for fresh clones. Setup never overwrites an existing `.env`. For older clones, add `APP_ID` to your existing file.
 
-```bash
-flutter pub get
-cp -n .env.example .env
-flutter run --dart-define-from-file=.env
+The supplied VS Code launch configurations apply setup on each full launch. Other editors and terminal users should run `dart bin/setup.dart` after changing identity settings. Stop and relaunch after any environment change. Keep Dart and Flutter on PATH.
+
+| Command from the project root | Result |
+| --- | --- |
+| `dart bin/setup.dart` | Create missing `.env` and stop, or apply an existing configuration |
+| `dart bin/setup.dart --dry-run` | Validate and preview affected paths without writing |
+| `dart bin/setup.dart --check` | Exit nonzero on invalid settings or pending identity changes |
+| `dart bin/setup.dart --reset` | Undo the last file-changing setup, leaving local `.env` intact |
+
+Setup keeps one local snapshot in `.starter-setup/last.json`, ignored by Git. Identical runs preserve the snapshot. Reset refuses to overwrite files edited afterward. Update your local settings before launching again or VS Code will reapply them. Reset leaves installed apps, saved preferences, dependency downloads and build caches alone. Use `flutter clean` only to clear stale build artifacts. If dependency resolution fails, retry `flutter pub get` after correcting the error.
+
+### Choose an identity
+
+Edit the existing lines in `.env`. This example also renames the Dart package.
+
+```dotenv
+APP_NAME=Eternal
+APP_ID=eternal
+DART_PACKAGE=eternal_ui
 ```
 
-In VS Code, open the project root and use **Run** with the supplied workspace settings. After editing `.env`, stop the app and launch it again.
+A short ID replaces only the last segment of each existing platform ID. A full ID such as `com.yourcompany.eternal` sets both. Use lowercase letters and digits in the ID. Save underscores for the Dart package. Keep the template’s `DART_PACKAGE=flutter_starter_kit` for the original package, or leave the value empty to skip renaming. After a rename, keep the new value on subsequent runs.
 
-Keep all seven keys from [.env.example](../.env.example). [AppConfig](../lib/core/config/app_config.dart) validates them at startup, including the API URL and timeouts when API mode is off. Use lowercase `true` or `false` and positive whole seconds for timeouts.
+## Environment
+
+Use plain `KEY=value` lines with comments on separate lines. Keep the API URL and positive integer timeouts even when the API is off.
 
 | Setting | What changes |
 | --- | --- |
-| `APP_NAME` | Flutter app title and the name shown on the demo splash and Settings screens |
-| `ENABLE_ONBOARDING` | Whether startup checks the saved onboarding preference |
-| `ENABLE_API` | `true` loads products from the API. `false` shows the disabled state without a product request. |
+| `APP_NAME` | Flutter title, splash, Settings and both launcher labels |
+| `APP_ID` | Required lowercase suffix or full reverse-domain ID. Each segment starts with a letter and uses letters and digits. |
+| `DART_PACKAGE` | Optional snake_case package name. Updates pubspec and matching Dart package references. |
+| `ENABLE_ONBOARDING` | Defaults to false. Enable to check the saved onboarding preference |
+| `ENABLE_API` | Defaults to false. `true` loads products from the API. `false` shows the disabled state without a product request. |
 | `API_BASE_URL` | Base URL for Dio. Home adds `/products`, so keep that path out of the base URL. |
 | `API_CONNECT_TIMEOUT`, `API_RECEIVE_TIMEOUT`, `API_SEND_TIMEOUT` | Time limits for connecting, receiving and sending |
 
@@ -30,14 +49,9 @@ Keep local values in `.env` and share public defaults through `.env.example`. Va
 
 ### App names and identifiers
 
-Changing `APP_NAME` leaves the installed app’s launcher label and platform identifiers unchanged. For a new app, review each target you plan to ship.
+Setup edits the Android application ID and launcher label. The Kotlin namespace and MainActivity stay together, so the source files can keep their existing package. On iOS it updates the Runner and RunnerTests IDs across Debug, Profile and Release, plus the display and bundle names. Signing and provisioning remain project-specific.
 
-| Target | Where to edit |
-| --- | --- |
-| Android launcher label | Set `android:label` in `android/app/src/main/AndroidManifest.xml`. If it references a string resource, update that resource. |
-| Android application ID | Set `applicationId` in `android/app/build.gradle.kts` or `build.gradle`. If you change the namespace too, update the package declaration and folder path for `MainActivity`. |
-| iOS name and bundle ID | Open `ios/Runner.xcworkspace` in Xcode. Select the **Runner** target, then **General → Identity**. Review **Display Name** and **Bundle Identifier**. Check `CFBundleDisplayName` in `ios/Runner/Info.plist` if the old label remains. |
-| Dart package name | If you rename `flutter_starter_kit` in [pubspec.yaml](../pubspec.yaml), update matching `package:flutter_starter_kit/` imports, including tests. Run `flutter pub get` again. |
+Only use automatic setup with the supplied Android Kotlin DSL and iOS Runner layout. Review the setup script before adding flavors or extra targets. Desktop and web identifiers are outside its scope. Commit the generated project changes for your team. Share the agreed public identity values through `.env.example` for an existing app so contributors use the same settings.
 
 ### Launcher icon
 
