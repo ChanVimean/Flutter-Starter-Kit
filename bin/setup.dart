@@ -264,6 +264,69 @@ void apply(bool reset) {
   if (reset) file.deleteSync();
 }
 
+const iconSource = 'assets/images/launcher_icon.png';
+const iconCache = '.dart_tool/starter_setup/last-launcher.png';
+const androidIcon = 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png';
+const iosIcon =
+    'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png';
+
+bool sameBytes(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+// Compare the source with the last successful input, even if timestamps match.
+List<int>? pendingIcon() {
+  final source = File(iconSource);
+  ensure(
+    source.existsSync(),
+    'Missing $iconSource. Restore it before running setup.',
+  );
+  final bytes = source.readAsBytesSync();
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  ensure(
+    bytes.length > 24 && sameBytes(bytes.sublist(0, 8), signature),
+    'Replace $iconSource with a PNG image.',
+  );
+  final cache = File(iconCache);
+  if (cache.existsSync() &&
+      File(androidIcon).existsSync() &&
+      File(iosIcon).existsSync() &&
+      sameBytes(bytes, cache.readAsBytesSync())) {
+    return null;
+  }
+  return bytes;
+}
+
+void generateIcons(List<int> bytes) {
+  stdout.writeln('Generating Android and iOS launcher icons...');
+  final cache = File(iconCache);
+  // Invalidate before running so a partially failed generation is retried.
+  if (cache.existsSync()) cache.deleteSync();
+  final result = Process.runSync(Platform.resolvedExecutable, [
+    'run',
+    'flutter_launcher_icons',
+  ]);
+  stdout.write(result.stdout);
+  stderr.write(result.stderr);
+  ensure(
+    result.exitCode == 0 &&
+        File(androidIcon).existsSync() &&
+        File(iosIcon).existsSync(),
+    'Icon generation failed. Fix the error and rerun setup.',
+  );
+  ensure(
+    sameBytes(bytes, File(iconSource).readAsBytesSync()),
+    'Launcher image changed during generation. Rerun setup.',
+  );
+  cache.parent.createSync(recursive: true);
+  cache.writeAsBytesSync(bytes, flush: true);
+  stdout.writeln('Launcher icons updated.');
+}
+
 void main(List<String> args) {
   try {
     final mode = args.isEmpty ? '' : args.first;
@@ -300,21 +363,22 @@ void main(List<String> args) {
     for (final path in after.keys) {
       stdout.writeln('  $path');
     }
+    final icon = reset ? null : pendingIcon();
+    if (icon != null) stdout.writeln('  Launcher icons pending');
+    final pending = after.isNotEmpty || icon != null;
     if (mode == '--check' || mode == '--dry-run') {
       stdout.writeln(
-        after.isEmpty ? 'In sync.' : 'Pending changes. Run dart bin/setup.dart',
+        pending ? 'Pending changes. Run dart bin/setup.dart' : 'In sync.',
       );
-      if (mode == '--check' && after.isNotEmpty) exitCode = 1;
+      if (mode == '--check' && pending) exitCode = 1;
       return;
     }
-    if (after.isNotEmpty) apply(reset);
-    stdout.writeln(
-      reset
-          ? 'Restored last setup. Your .env is unchanged.'
-          : after.isEmpty
-          ? 'In sync.'
-          : 'Applied. Undo with dart bin/setup.dart --reset',
-    );
+    if (after.isNotEmpty) {
+      apply(reset);
+      stdout.writeln(
+        reset ? 'Restored app settings. Environment and icons are unchanged.' : 'App settings applied. Undo settings with dart bin/setup.dart --reset',
+      );
+    }
     if (after.containsKey(pubspec) ||
         !File('.dart_tool/package_config.json').existsSync()) {
       final result = Process.runSync('flutter', [
@@ -325,11 +389,12 @@ void main(List<String> args) {
       stderr.write(result.stderr);
       exitCode = result.exitCode;
       if (exitCode != 0) {
-        stderr.writeln(
-          'Files updated. Retry flutter pub get or restore with --reset if available.',
-        );
+        stderr.writeln('Retry flutter pub get, then run setup again.');
       }
     }
+    if (exitCode != 0 || reset) return;
+    if (icon != null) generateIcons(icon);
+    if (!pending) stdout.writeln('In sync.');
   } on Object catch (error) {
     stderr.writeln('Setup: $error');
     exitCode = 1;

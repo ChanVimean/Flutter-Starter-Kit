@@ -20,7 +20,8 @@ On GitHub, choose **Use this template** and clone your new repository. Install F
 
 1. Open the project root. In **Run and Debug**, select **Flutter - Debug** and press **F5**. If `.env` is missing, setup creates it from [.env.example](.env.example) and deliberately stops the first launch.
 2. Open `.env` and edit the existing lines below. Choose your own name and a unique ID. Keep the other settings in the file.
-3. Save and press **F5** again. The pre-launch task applies the Android and iOS settings and fetches dependencies when needed.
+3. Optionally, replace [launcher_icon.png](assets/images/launcher_icon.png) with your own square PNG. Keep the filename. The starter icon works as-is.
+4. Save and press **F5** again. Setup applies the app settings, fetches dependencies when needed and generates Android and iOS launcher icons.
 
 ```dotenv
 APP_NAME=Eternal
@@ -31,12 +32,14 @@ On a fresh clone, `eternal` becomes `com.example.eternal`. Use a full ID such as
 
 ### Terminal
 
-From the repository root, run `dart bin/setup.dart` once to create a missing `.env`. Edit the two values above, then run these commands.
+From the repository root, run `dart bin/setup.dart` once to create a missing `.env`. Set `APP_NAME` and `APP_ID`, optionally replace the icon, then run these commands.
 
 ```bash
 dart bin/setup.dart
 flutter run --dart-define-from-file=.env
 ```
+
+After changing the icon or app identity, stop the app and press **F5** again or repeat the two terminal commands. Setup skips icon generation when the image is unchanged and the cached input and expected outputs are present. See [Launcher icon](docs/customization.md#launcher-icon) for troubleshooting.
 
 **Already have a local environment file?** Setup preserves it. Add `APP_ID` if it is missing. See [Customization](docs/customization.md#first-run) for optional Dart package renaming, preview and rollback.
 

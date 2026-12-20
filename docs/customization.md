@@ -6,14 +6,14 @@ Start with the app name, launcher icon and brand color. Then choose which demo s
 
 Follow [Quick start](../README.md#quick-start). With **Flutter - Debug**, the first F5 creates a missing `.env` and stops. Set `APP_NAME` and `APP_ID`, save and press F5 again. Edit local `.env` only. The tracked `.env.example` supplies defaults for fresh clones. Setup never overwrites an existing `.env`. For older clones, add `APP_ID` to your existing file.
 
-The supplied VS Code launch configurations apply setup on each full launch. Other editors and terminal users should run `dart bin/setup.dart` after changing identity settings. Stop and relaunch after any environment change. Keep Dart and Flutter on PATH.
+The supplied VS Code launch configurations apply setup on each full launch. Other editors and terminal users should run `dart bin/setup.dart` after changing the app identity or launcher image. Stop and relaunch after any environment change. Keep Dart and Flutter on PATH.
 
 | Command from the project root | Result |
 | --- | --- |
 | `dart bin/setup.dart` | Create missing `.env` and stop, or apply an existing configuration |
-| `dart bin/setup.dart --dry-run` | Validate and preview affected paths without writing |
-| `dart bin/setup.dart --check` | Exit nonzero on invalid settings or pending identity changes |
-| `dart bin/setup.dart --reset` | Undo the last file-changing setup, leaving local `.env` intact |
+| `dart bin/setup.dart --dry-run` | Validate settings and preview pending app and icon changes without writing |
+| `dart bin/setup.dart --check` | Exit nonzero on invalid settings or pending identity or icon changes |
+| `dart bin/setup.dart --reset` | Restore the last app settings snapshot. Keep `.env`, the source PNG and generated icons |
 
 Setup keeps one local snapshot in `.starter-setup/last.json`, ignored by Git. Identical runs preserve the snapshot. Reset refuses to overwrite files edited afterward. Update your local settings before launching again or VS Code will reapply them. Reset leaves installed apps, saved preferences, dependency downloads and build caches alone. Use `flutter clean` only to clear stale build artifacts. If dependency resolution fails, retry `flutter pub get` after correcting the error.
 
@@ -55,13 +55,25 @@ Only use automatic setup with the supplied Android Kotlin DSL and iOS Runner lay
 
 ### Launcher icon
 
-Replace [launcher_icon.png](../assets/images/launcher_icon.png) with a square PNG. Keep the filename to reuse it on the Flutter splash screen. Regenerate the platform icons and rebuild the app.
+Replace [launcher_icon.png](../assets/images/launcher_icon.png) with a square PNG. A 1024 × 1024 image is recommended. The splash screen uses the same file. Keep the existing path and filename.
+
+Stop the app and press **F5** with **Flutter - Debug**. For a terminal launch, use the same two commands after every icon change.
 
 ```bash
-dart run flutter_launcher_icons
+dart bin/setup.dart
+flutter run --dart-define-from-file=.env
 ```
 
-If you change the image path, update both `flutter_launcher_icons.image_path` in `pubspec.yaml` and `AppAssets.launcherIcon` in [app_assets.dart](../lib/core/constants/app_assets.dart). Include the new directory under `flutter.assets` if necessary.
+[Setup](../bin/setup.dart) runs `flutter_launcher_icons` on the first configured launch. It compares the PNG contents with `.dart_tool/starter_setup/last-launcher.png`, a local copy of the last successful input. A new image, missing cache, missing Android xxxhdpi icon or missing iOS 1024px icon triggers generation. Renaming the app alone leaves the icons unchanged.
+
+| Situation | What to do |
+| --- | --- |
+| Preview pending changes | Run `dart bin/setup.dart --dry-run`. |
+| Generation failed | Check the reported error and source PNG, then rerun setup. App identity changes may already have been applied. |
+| Other icon sizes are missing or generator options changed | Delete only `.dart_tool/starter_setup/last-launcher.png` and rerun setup to force regeneration. |
+| Restore a previous icon | Restore the previous source PNG and rerun setup. The settings reset command leaves icons alone. |
+
+If you move the source image, update `iconSource` in [setup.dart](../bin/setup.dart), `flutter_launcher_icons.image_path` and the asset declaration in [pubspec.yaml](../pubspec.yaml), and `AppAssets.launcherIcon` in [app_assets.dart](../lib/core/constants/app_assets.dart).
 
 ### Theme and typography
 
